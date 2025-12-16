@@ -1,0 +1,248 @@
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+local player = Players.LocalPlayer
+
+-- Create ScreenGui
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "FriendsToggleUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = game:GetService("CoreGui")
+
+-- Create main container with black background
+local container = Instance.new("Frame")
+container.Name = "MainContainer"
+container.Size = UDim2.fromOffset(220, 160)
+container.Position = UDim2.fromOffset(250, 250)
+container.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+container.BackgroundTransparency = 0.1
+container.BorderSizePixel = 0
+container.Parent = screenGui
+
+-- Add rounded corners
+local containerCorner = Instance.new("UICorner")
+containerCorner.CornerRadius = UDim.new(0, 12)
+containerCorner.Parent = container
+
+-- Add subtle border
+local containerBorder = Instance.new("UIStroke")
+containerBorder.Color = Color3.fromRGB(60, 60, 60)
+containerBorder.Thickness = 2
+containerBorder.Parent = container
+
+-- Create title with white text
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "Title"
+titleLabel.Size = UDim2.fromOffset(200, 35)
+titleLabel.Position = UDim2.fromOffset(10, 10)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "Friends Control"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.TextSize = 20
+titleLabel.TextXAlignment = Enum.TextXAlignment.Center
+titleLabel.Parent = container
+
+-- Create subtitle with light gray text
+local subtitleLabel = Instance.new("TextLabel")
+subtitleLabel.Name = "Subtitle"
+subtitleLabel.Size = UDim2.fromOffset(200, 20)
+subtitleLabel.Position = UDim2.fromOffset(10, 40)
+subtitleLabel.BackgroundTransparency = 1
+subtitleLabel.Text = "Made by Tokiox https://discord.gg/tFkMd9ba"
+subtitleLabel.TextColor3 = Color3.fromRGB(200, 200, 200)
+subtitleLabel.Font = Enum.Font.SourceSans
+subtitleLabel.TextSize = 14
+subtitleLabel.TextXAlignment = Enum.TextXAlignment.Center
+subtitleLabel.Parent = container
+
+-- Create toggle button with white text
+local toggleButton = Instance.new("TextButton")
+toggleButton.Name = "FriendsToggle"
+toggleButton.Size = UDim2.fromOffset(200, 55)
+toggleButton.Position = UDim2.fromOffset(10, 70)
+toggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+toggleButton.BorderSizePixel = 0
+toggleButton.Text = "ENABLE FRIENDS"
+toggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+toggleButton.Font = Enum.Font.SourceSansBold
+toggleButton.TextSize = 18
+toggleButton.Parent = container
+
+-- Add button corner
+local buttonCorner = Instance.new("UICorner")
+buttonCorner.CornerRadius = UDim.new(0, 10)
+buttonCorner.Parent = toggleButton
+
+-- Add button border
+local buttonBorder = Instance.new("UIStroke")
+buttonBorder.Color = Color3.fromRGB(80, 80, 80)
+buttonBorder.Thickness = 2
+buttonBorder.Parent = toggleButton
+
+-- Create status display with dark background
+local statusFrame = Instance.new("Frame")
+statusFrame.Name = "StatusFrame"
+statusFrame.Size = UDim2.fromOffset(200, 30)
+statusFrame.Position = UDim2.fromOffset(10, 130)
+statusFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+statusFrame.BackgroundTransparency = 0.2
+statusFrame.BorderSizePixel = 0
+statusFrame.Parent = container
+
+-- Add corner to status frame
+local statusCorner = Instance.new("UICorner")
+statusCorner.CornerRadius = UDim.new(0, 8)
+statusCorner.Parent = statusFrame
+
+-- Create status text with white text
+local statusText = Instance.new("TextLabel")
+statusText.Name = "StatusText"
+statusText.Size = UDim2.new(1, -40, 1, 0)
+statusText.Position = UDim2.fromOffset(10, 0)
+statusText.BackgroundTransparency = 1
+statusText.Text = "CURRENT: FRIENDS OFF"
+statusText.TextColor3 = Color3.fromRGB(255, 255, 255)
+statusText.Font = Enum.Font.SourceSansBold
+statusText.TextSize = 14
+statusText.TextXAlignment = Enum.TextXAlignment.Left
+statusText.Parent = statusFrame
+
+-- Create status indicator
+local statusIndicator = Instance.new("Frame")
+statusIndicator.Name = "StatusIndicator"
+statusIndicator.Size = UDim2.fromOffset(20, 20)
+statusIndicator.Position = UDim2.fromOffset(170, 5)
+statusIndicator.BackgroundColor3 = Color3.fromRGB(255, 50, 50) -- RED = OFF at start
+statusIndicator.BorderSizePixel = 0
+statusIndicator.Parent = statusFrame
+
+-- Add corner to status indicator
+local indicatorCorner = Instance.new("UICorner")
+indicatorCorner.CornerRadius = UDim.new(1, 0)
+indicatorCorner.Parent = statusIndicator
+
+-- Add border to indicator
+local indicatorBorder = Instance.new("UIStroke")
+indicatorBorder.Color = Color3.fromRGB(255, 255, 255)
+indicatorBorder.Thickness = 1
+indicatorBorder.Parent = statusIndicator
+
+-- State variable (true = friends ON, false = friends OFF)
+local friendsEnabled = false
+
+-- Function to toggle friends state
+local function toggleFriendsState()
+    friendsEnabled = not friendsEnabled
+    
+    if friendsEnabled then
+        -- Friends are now ENABLED
+        toggleButton.Text = "DISABLE FRIENDS"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        
+        -- Update status
+        statusText.Text = "CURRENT: FRIENDS ON"
+        statusIndicator.BackgroundColor3 = Color3.fromRGB(0, 200, 0) -- Green
+        
+        -- Fire remote to enable friends
+        game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("Net"):WaitForChild("RE/PlotService/ToggleFriends"):FireServer()
+    else
+        -- Friends are now DISABLED
+        toggleButton.Text = "ENABLE FRIENDS"
+        toggleButton.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+        
+        -- Update status
+        statusText.Text = "CURRENT: FRIENDS OFF"
+        statusIndicator.BackgroundColor3 = Color3.fromRGB(255, 50, 50) -- Red
+        
+        -- Fire remote to disable friends
+        game:GetService("ReplicatedStorage"):WaitForChild("Packages"):WaitForChild("Net"):WaitForChild("RE/PlotService/ToggleFriends"):FireServer()
+    end
+end
+
+-- Dragging variables
+local dragging = false
+local dragStart = nil
+local startPos = nil
+
+-- Function to update position while dragging
+local function updateInput(input)
+    if dragging then
+        local delta = input.Position - dragStart
+        container.Position = UDim2.new(
+            startPos.X.Scale,
+            startPos.X.Offset + delta.X,
+            startPos.Y.Scale,
+            startPos.Y.Offset + delta.Y
+        )
+    end
+end
+
+-- FIXED: Changed "InputBened" to "InputBegan" (typo fix)
+container.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = container.Position
+        
+        -- Visual feedback
+        container.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    end
+end)
+
+container.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = false
+        container.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    end
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+        updateInput(input)
+    end
+end)
+
+-- Button click functionality
+toggleButton.MouseButton1Click:Connect(function()
+    -- Click animation
+    local originalSize = toggleButton.Size
+    local tweenInfo = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    
+    -- Scale down
+    local scaleDown = TweenService:Create(toggleButton, tweenInfo, {Size = UDim2.fromOffset(190, 50)})
+    scaleDown:Play()
+    
+    task.wait(0.1)
+    
+    -- Toggle state
+    toggleFriendsState()
+    
+    -- Scale back up
+    local scaleUp = TweenService:Create(toggleButton, tweenInfo, {Size = originalSize})
+    scaleUp:Play()
+end)
+
+toggleButton.TouchTap:Connect(function()
+    -- Touch animation
+    local originalSize = toggleButton.Size
+    local tweenInfo = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    
+    local scaleDown = TweenService:Create(toggleButton, tweenInfo, {Size = UDim2.fromOffset(190, 50)})
+    scaleDown:Play()
+    
+    task.wait(0.1)
+    
+    toggleFriendsState()
+    
+    local scaleUp = TweenService:Create(toggleButton, tweenInfo, {Size = originalSize})
+    scaleUp:Play()
+end)
+
+-- Add subtle animation to status indicator
+local pulseTween = TweenService:Create(
+    statusIndicator,
+    TweenInfo.new(2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true),
+    {BackgroundTransparency = 0.2}
+)
+pulseTween:Play()
